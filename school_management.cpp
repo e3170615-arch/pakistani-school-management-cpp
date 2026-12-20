@@ -202,9 +202,8 @@ int find_student_index(const std::vector<Student>& students, int id) {
     return -1;
 }
 
-void seed_students(std::vector<Student>& students) {
-    if (!students.empty()) return;
-    const Student samples[] = {
+std::vector<Student> make_sample_students() {
+    const Student first_ten[] = {
         {1, "Ayesha Khan", "Girls", 1, "A", "ayesha.khan@school.pk", "Sibling", 88},
         {2, "Muhammad Ahmed", "Boys", 2, "A", "m.ahmed@school.pk", "None", 76},
         {3, "Fatima Ali", "Girls", 3, "B", "fatima.ali@school.pk", "Merit", 94},
@@ -216,7 +215,66 @@ void seed_students(std::vector<Student>& students) {
         {9, "Noor Fatima", "Girls", 9, "A", "noor.fatima@school.pk", "Sibling", 86},
         {10, "Hamza Siddiqui", "Boys", 10, "B", "hamza.siddiqui@school.pk", "None", 43}
     };
-    students.assign(samples, samples + sizeof(samples) / sizeof(samples[0]));
+    const char* boy_names[] = {
+        "Muhammad Ahmed", "Hassan Raza", "Usman Shah", "Bilal Hussain", "Hamza Siddiqui",
+        "Ahmad Nawaz", "Faisal Khan", "Saad Qureshi", "Haris Mahmood", "Rehan Abbas",
+        "Danish Farooq", "Talha Javed", "Shoaib Akram", "Zubair Iqbal", "Noman Tariq",
+        "Ammar Sheikh", "Rizwan Aslam", "Taha Younis", "Adnan Rauf", "Muneeb Khalid",
+        "Ibrahim Anwar", "Shahzaib Butt", "Abdullah Mir", "Rayan Siddiqui", "Ahsan Chaudhry",
+        "Owais Mehmood", "Shayan Malik", "Arham Ahmed", "Kashan Ali", "Murtaza Hussain",
+        "Hammad Raza", "Areeb Shah", "Saifullah Khan", "Faizan Iqbal", "Dawood Abbas",
+        "Jibran Qureshi", "Waleed Akhtar", "Furqan Javed", "Shahmeer Baig", "Aqib Nawaz",
+        "Sameer Farooq", "Zain Mahmood", "Rameez Anwar", "Khizar Hayat", "Yasir Mir",
+        "Atif Rauf", "Sarmad Khalil", "Rafay Tariq", "Ayan Sheikh", "Mikaal Yousaf"
+    };
+    const char* girl_names[] = {
+        "Ayesha Khan", "Fatima Ali", "Zainab Malik", "Maryam Iqbal", "Noor Fatima",
+        "Hira Ahmed", "Sana Javed", "Iqra Hussain", "Laiba Raza", "Mahnoor Shah",
+        "Eman Qureshi", "Anaya Siddiqui", "Minal Tariq", "Rimsha Akhtar", "Alina Farooq",
+        "Amna Khalid", "Hafsa Abbas", "Maham Younis", "Saira Nawaz", "Dua Sheikh",
+        "Kinza Butt", "Areeba Chaudhry", "Mishal Anwar", "Rida Mahmood", "Sehrish Mir",
+        "Aiman Rauf", "Sadia Aslam", "Nimra Bashir", "Nawal Akram", "Zoya Javed",
+        "Khadija Noor", "Mehak Iqbal", "Aqsa Malik", "Anum Raza", "Hania Shah",
+        "Sidra Hussain", "Rabail Khan", "Aleena Abbas", "Fiza Khalil", "Minahil Yousaf",
+        "Komal Tariq", "Nashra Ali", "Sumbul Farooq", "Tania Akhtar", "Esha Nawaz",
+        "Maira Sheikh", "Rameen Siddiqui", "Hoorain Ahmed", "Ayla Qureshi", "Yusra Javed"
+    };
+
+    std::vector<Student> samples(first_ten, first_ten + 10);
+    int boy_index = 5;
+    int girl_index = 5;
+    for (int id = 11; id <= 100; ++id) {
+        const bool is_boy = id % 2 == 0;
+        const std::string gender = is_boy ? "Boys" : "Girls";
+        const char* name = is_boy ? boy_names[boy_index++] : girl_names[girl_index++];
+        const int class_level = (id - 1) % 10 + 1;
+        const std::string section = ((id - 1) / 10) % 2 == 0 ? "A" : "B";
+        const char* discounts[] = {"None", "Sibling", "Merit"};
+        const int marks = 45 + (id * 13) % 56;
+        samples.push_back(Student{
+            id, name, gender, class_level, section,
+            "student" + std::to_string(id) + "@school.pk",
+            discounts[id % 3], marks
+        });
+    }
+    return samples;
+}
+
+bool seed_students(std::vector<Student>& students) {
+    const std::vector<Student> samples = make_sample_students();
+    if (students.empty()) {
+        students = samples;
+        return true;
+    }
+    if (students.size() != 10) return false;
+
+    for (std::size_t i = 0; i < 10; ++i) {
+        if (students[i].id != samples[i].id ||
+            students[i].name != samples[i].name ||
+            students[i].email != samples[i].email) return false;
+    }
+    students.insert(students.end(), samples.begin() + 10, samples.end());
+    return true;
 }
 
 void seed_staff(std::vector<Staff>& staff) {
@@ -431,7 +489,7 @@ void show_school_summary(const std::vector<Student>& students,
     std::cout << "\nSCHOOL SUMMARY\n"
               << "School student capacity: " << SCHOOL_STUDENT_CAPACITY << '\n'
               << "Student records currently loaded: " << students.size()
-              << " (includes 10 demo students on a fresh install)\n"
+              << " (includes 100 demo students on a fresh install)\n"
               << "Boys: " << boys << " | Girls: " << girls << '\n'
               << "Classes: 1 to 10 | Sections: A and B\n"
               << "Management staff: " << staff.size() << " ("
@@ -475,16 +533,15 @@ int main() {
         return 1;
     }
 
-    const bool new_students = students.empty();
     const bool new_staff = staff.empty();
-    seed_students(students);
+    const bool seeded_students = seed_students(students);
     seed_staff(staff);
-    if (new_students && !save_records(STUDENT_FILE, students)) return 1;
+    if (seeded_students && !save_records(STUDENT_FILE, students)) return 1;
     if (new_staff && !save_records(STAFF_FILE, staff)) return 1;
 
     std::cout << "Loaded " << students.size() << " student record(s) and "
               << staff.size() << " staff record(s).\n"
-              << "A fresh installation includes 10 Pakistani student demo records.\n";
+              << "A fresh installation includes 100 Pakistani student demo records.\n";
 
     while (true) {
         print_menu();

@@ -12,9 +12,10 @@ Use a Dev-C++ compiler configured for C++14 or newer. The program uses only the 
 
 ## Included sample data
 
-- Ten Pakistani student demo records (five boys and five girls) with Pakistani names, classes, sections, fee discounts, marks, and letter grades. These are sample records, not a complete list of 1,000 students.
+- One hundred Pakistani student demo records (50 boys and 50 girls) with Pakistani names, classes, sections, fee discounts, marks, and letter grades. These are sample records, not a complete list of 1,000 students.
 - Fifty sample staff: one principal, 24 other male staff, and 25 female staff.
-- Student and staff text files are generated on the first run and persist between runs.
+- The included `students.txt` contains all 100 sample records; missing student/staff files are generated automatically, and changes persist between runs.
+- If upgrading from the previous 10-student sample, the program recognizes that original sample list and appends 90 records without replacing the existing ten.
 
 ## Fee and grading examples
 
